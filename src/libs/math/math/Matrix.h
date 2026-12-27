@@ -4,6 +4,9 @@
 #include "commons.h"
 #include "MatrixBase.h"
 
+#include <concepts>
+#include <limits>
+
 
 namespace ad {
 namespace math {
@@ -37,6 +40,11 @@ public:
 
     /// \brief Test if the matrix is symmetric (the matrix is equal to its transpose, by definition).
     constexpr bool isSymmetric() const noexcept(should_noexcept);
+
+    /// \brief Test whether the columns of this square matrix form an orthonormal basis.
+    /// \param aEpsilon Absolute tolerance on each entry of the transpose product.
+    constexpr bool isOrthogonal(T_number aEpsilon = N_rows * std::numeric_limits<T_number>::epsilon())
+        const noexcept(should_noexcept);
 
     /// \brief Compute the trace of this matrix (i.e. the sum of its diagonal elements).
     /// \note This matrix must be square.
