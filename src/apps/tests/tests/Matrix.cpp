@@ -8,8 +8,10 @@
 #include <math/Vector.h>
 
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <iomanip>
+#include <limits>
 #include <span>
 
 
@@ -485,6 +487,31 @@ SCENARIO("Matrix operations on components.")
 
 SCENARIO("Matrix special cases analysis.")
 {
+    GIVEN("Orthonormal rows, including a reflection")
+    {
+        REQUIRE(Matrix<3, 3, int>::Identity().isOrthogonal());
+        REQUIRE(Matrix<2, 2, int>{0, -1, -1, 0}.isOrthogonal());
+        REQUIRE(Matrix<2, 2>{0.6, -0.8, 0.8, 0.6}.isOrthogonal());
+        const float c = std::sqrt(0.5f);
+        REQUIRE(Matrix<2, 2, float>{c, -c, c, c}.isOrthogonal());
+    }
+
+    GIVEN("Rows that are only orthogonal or only normalized")
+    {
+        REQUIRE_FALSE(Matrix<2, 2, int>{2, 0, 0, 1}.isOrthogonal());
+        REQUIRE_FALSE(Matrix<2, 2, int>{1, 0, 1, 0}.isOrthogonal());
+        REQUIRE_FALSE(Matrix<2, 2, int>::Zero().isOrthogonal());
+        REQUIRE_FALSE(Matrix<2, 2, int>{std::numeric_limits<int>::max(), 0, 0, 1}.isOrthogonal());
+        REQUIRE_FALSE(Matrix<2, 2>{std::numeric_limits<double>::quiet_NaN(), 0., 0., 1.}.isOrthogonal());
+    }
+
+    GIVEN("A small departure from orthogonality")
+    {
+        const Matrix<2, 2> matrix{1., 0., 1e-7, 1.};
+        REQUIRE_FALSE(matrix.isOrthogonal());
+        REQUIRE(matrix.isOrthogonal(1e-6));
+    }
+
     GIVEN("A diagonal 4x4 Matrix")
     {
         Matrix<4, 4, int> symmetric = {

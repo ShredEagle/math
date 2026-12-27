@@ -58,6 +58,24 @@ Matrix<TMP>::isSymmetric() const noexcept(should_noexcept)
 
 
 template <TMA>
+constexpr bool
+Matrix<TMP>::isOrthogonal(T_number aEpsilon) const noexcept(should_noexcept)
+{
+    static_assert(is_square_value, "Only square matrices can be orthogonal.");
+
+    if constexpr (std::integral<T_number>)
+    {
+        // Keep the default tolerance zero but avoid overflow when squaring large integers.
+        return Matrix<N_rows, N_cols, real_number>{*this}.isOrthogonal(aEpsilon);
+    }
+    else
+    {
+        return (transpose() * *this).equalsWithinTolerance(Identity(), aEpsilon);
+    }
+}
+
+
+template <TMA>
 constexpr T_number Matrix<TMP>::trace() const noexcept(should_noexcept)
 {
     static_assert(is_square_value, "Trace can only be computed for square matrices.");
